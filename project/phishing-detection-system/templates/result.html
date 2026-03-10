@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f5ff;
+            color: #333;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e1e8ff;
+        }
+        
+        header h1 {
+            color: #454d5a;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        
+        .navigation-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        nav a {
+            display: inline-block;
+            color: #454d5a;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid #d1e0ff;
+            background: #f8fbff;
+            font-size: 0.95rem;
+        }
+        
+        nav a:hover {
+            background: #454d5a;
+            color: white;
+        }
+        
+        .btn-back {
+            display: inline-block;
+            color: #454d5a;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #454d5a;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+        
+        .btn-back:hover {
+            background: #454d5a;
+            color: white;
+        }
+        
+        .error {
+            background: #fff0f0;
+            border-left: 3px solid #ff4444;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .error h3 {
+            color: #ff4444;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .url-display {
+            background: #f8fbff;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 3px solid #454d5a;
+        }
+        
+        .url-display h3 {
+            color: #454d5a;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .url-display p {
+            color: #333;
+            font-family: monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            padding: 8px;
+            background: white;
+            border-radius: 3px;
+            border: 1px solid #e1e8ff;
+        }
+        
+        .result-info {
+            margin: 25px 0;
+            padding: 20px;
+            background: #454d5a;
+            color: white;
+            border-radius: 6px;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .result-icon {
+            font-size: 1.8rem;
+        }
+        
+        .result-title h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .confidence {
+            font-size: 0.95rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        
+        .probabilities {
+            margin-top: 20px;
+        }
+        
+        .prob-bar {
+            margin: 12px 0;
+        }
+        
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .prob-bar-bg {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .prob-fill {
+            width: var(--fill-width);
+            height: 100%;
+            background: white;
+            color: #206632;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .features {
+            margin: 25px 0;
+        }
+        
+        .features h3 {
+            color: #454d5a;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e1e8ff;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e1e8ff;
+        }
+        
+        thead {
+            background: #454d5a;
+        }
+        
+        th {
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #f0f5ff;
+        }
+        
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        td {
+            padding: 10px 12px;
+            color: #444;
+            font-size: 0.9rem;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .risk-high {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .risk-medium {
+            background: #ffaa00;
+            color: white;
+        }
+        
+        .risk-low {
+            background: #00aa44;
+            color: white;
+        }
+        
+        .insights, .recommendations {
+            margin: 25px 0;
+            padding: 15px;
+            background: #f8fbff;
+            border-radius: 6px;
+            border-left: 3px solid #454d5a;
+        }
+        
+        .insights h3, .recommendations h3 {
+            color: #454d5a;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+        
+        .insights ul, .recommendations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .insights li, .recommendations li {
+            padding: 6px 0;
+            padding-left: 18px;
+            position: relative;
+            color: #444;
+            line-height: 1.4;
+            font-size: 0.9rem;
+        }
+        
+        .insights li::before, .recommendations li::before {
+            content: "•";
+            color: #215e38;
+            font-size: 1rem;
+            position: absolute;
+            left: 0;
+            top: 6px;
+        }
+        
+        .warning, .safe {
+            padding: 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+            font-size: 0.9rem;
+        }
+        
+        .warning {
+            background: #fff0f0;
+            border: 1px solid #ffcccc;
+        }
+        
+        .safe {
+            background: #f0fff4;
+            border: 1px solid #ccffcc;
+        }
+        
+        .warning strong, .safe strong {
+            color: #1b5324;
+        }
+        
+        .actions {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e8ff;
+        }
+        
+        .btn-test {
+            display: inline-block;
+            background: #454d5a;
+            color: white;
+            padding: 10px 24px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            border: 1px solid #454d5a;
+        }
+        
+        .btn-test:hover {
+            background: white;
+            color: #454d5a;
+        }
+        
+        @media (min-width: 1200px) {
+            .container {
+                padding: 30px 40px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .result-info {
+                padding: 25px;
+            }
+            
+            .result-title h2 {
+                font-size: 1.6rem;
+            }
+            
+            table {
+                font-size: 0.95rem;
+            }
+            
+            th, td {
+                padding: 14px 16px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .navigation-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .result-info {
+                padding: 15px;
+            }
+            
+            .result-title h2 {
+                font-size: 1.2rem;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .prob-bar-bg {
+                height: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            table {
+                font-size: 0.8rem;
+            }
+            
+            .btn-test {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Detection Results</h1>
+        </header>
+
+        <div class="navigation-row">
+            <a href="/" class="btn-back">
+                ← Back
+            </a>
+            <nav>
+                <a href="/">Home</a>
+            </nav>
+        </div>
+
+        <main>
+            {% if error %}
+            <div class="error">
+                <h3>Error</h3>
+                <p>{{ error }}</p>
+            </div>
+            {% else %}
+            
+            <div class="url-display">
+                <h3>Analyzed URL:</h3>
+                <p>{{ url }}</p>
+            </div>
+
+            <div class="result-info">
+                <div class="result-header">
+                    <div class="result-icon">
+                        {% if is_phishing %}
+                            ⚠️
+                        {% else %}
+                            ✓
+                        {% endif %}
+                    </div>
+                    <div class="result-title">
+                        <h2>
+                            {% if is_phishing %}
+                                PHISHING DETECTED
+                            {% else %}
+                                LEGITIMATE URL
+                            {% endif %}
+                        </h2>
+                        <div class="confidence">
+                            Confidence: {{ "%.1f"|format(confidence) }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="probabilities">
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>Legitimate</span>
+                            <span>{{ "%.1f"|format(probability_legit) }}%</span>
+                        </div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-fill" style="--fill-width: {{ probability_legit }}%">
+                                {{ "%.1f"|format(probability_legit) }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>Phishing</span>
+                            <span>{{ "%.1f"|format(probability_phishing) }}%</span>
+                        </div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-fill" style="--fill-width: {{ probability_phishing }}%">
+                                {{ "%.1f"|format(probability_phishing) }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <h3>Feature Analysis</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Value</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feature_name, info in features.items() %}
+                        <tr>
+                            <td>{{ feature_name }}</td>
+                            <td>{{ info.value }}</td>
+                            <td>
+                                <span class="risk-badge {{ info.risk|lower }}">
+                                    {{ info.risk }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if insights %}
+            <div class="insights">
+                <h3>Insights</h3>
+                <ul>
+                    {% for insight in insights %}
+                    <li>{{ insight }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="recommendations">
+                <h3>Recommendations</h3>
+                {% if is_phishing %}
+                <div class="warning">
+                    <p><strong>Warning:</strong> This appears to be a phishing website.</p>
+                    <ul>
+                        <li>Do not enter personal information</li>
+                        <li>Do not login or provide passwords</li>
+                        <li>Report this website to authorities</li>
+                        <li>Close the tab immediately</li>
+                        <li>Scan your device for malware</li>
+                    </ul>
+                </div>
+                {% else %}
+                <div class="safe">
+                    <p><strong>Safe:</strong> This appears to be a legitimate website.</p>
+                    <ul>
+                        <li>Verify HTTPS in address bar</li>
+                        <li>Check domain spelling</li>
+                        <li>Be cautious with sensitive information</li>
+                        <li>Look for contact information</li>
+                        <li>Check for privacy policies</li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="actions">
+                <a href="/" class="btn-test">Analyze Another URL</a>
+            </div>
+            
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Website Detection Using SVM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f5ff 0%, #e6f0ff 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e1e8ff;
+        }
+        
+        header h1 {
+            color: #454d5a;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #454d5a;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: white;
+        }
+        
+        nav a.active {
+            background: linear-gradient(135deg, #454d5a 0%, #454d5a 100%);
+            color: white;
+            border-color: #454d5a;
+        }
+        
+        nav a:hover:not(.active) {
+            background: #f0f5ff;
+            border-color: #454d5a;
+        }
+        
+        main {
+            padding: 0;
+        }
+        
+        .hero {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 82, 204, 0.08);
+            border-left: 4px solid #454d5a;
+        }
+        
+        .hero h2 {
+            color: #454d5a;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .hero p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 800px;
+        }
+        
+        .detection-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 82, 204, 0.08);
+            margin-bottom: 40px;
+            border: 1px solid #e1e8ff;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #1b2d4b;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 2px solid #e1e8ff;
+            border-radius: 8px;
+            background: #f8fbff;
+            color: #333;
+            transition: all 0.3s ease;
+            max-width: 800px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #454d5a;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+        }
+        
+        .form-group input::placeholder {
+            color: #999;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-detect {
+            background: linear-gradient(135deg, #454d5a 0%, #454d5a 100%);
+            color: white;
+        }
+        
+        .btn-detect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 82, 204, 0.2);
+            background: linear-gradient(135deg, #454d5a 0%, #454d5a 100%);
+        }
+        
+        .btn-example {
+            background: white;
+            color: #454d5a;
+            border: 2px solid #454d5a;
+        }
+        
+        .btn-example:hover {
+            background: #f0f5ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 82, 204, 0.1);
+        }
+        
+        .features-info {
+            margin: 50px 0;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 82, 204, 0.08);
+        }
+        
+        .features-info h3 {
+            color: #454d5a;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e1e8ff;
+        }
+        
+        .features-list {
+            display: grid;
+            gap: 25px;
+        }
+        
+        .feature-item {
+            padding-bottom: 25px;
+            border-bottom: 1px solid #f0f5ff;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .feature-item h4 {
+            color: #383b41;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .feature-item p {
+            color: #666;
+            line-height: 1.7;
+        }
+        
+        footer {
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 2px solid #e1e8ff;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        footer p {
+            font-size: 0.9rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .footer-links a {
+            color: #454d5a;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .footer-links a:hover {
+            background: #f0f5ff;
+            color: #0047b3;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 20px 0;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            nav a {
+                width: 100%;
+                text-align: left;
+            }
+            
+            .hero, .detection-form, .features-info {
+                padding: 25px;
+            }
+            
+            .hero h2 {
+                font-size: 1.5rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            footer {
+                flex-direction: column;
+                text-align: left;
+                align-items: flex-start;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.4rem;
+            }
+            
+            .features-info h3 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Phishing Website Detection System</h1>
+            <p class="subtitle">Using Support Vector Machine (SVM) Algorithm</p>
+        </header>
+
+        <nav>
+            <a href="/" class="active">Home</a>
+            <a href="/about">Documentation</a>
+        </nav>
+
+        <main>
+            <div class="hero">
+                <h2>Detect Phishing Websites in Real-Time</h2>
+                <p>Enter a URL below to check if it's a phishing website or legitimate using our SVM-based detection system. Our machine learning model analyzes multiple features to provide accurate classification results.</p>
+            </div>
+
+            <div class="detection-form">
+                <form action="/detect" method="POST">
+                    <div class="form-group">
+                        <label for="url">Enter Website URL:</label>
+                        <input type="url" id="url" name="url" 
+                               placeholder="https://example.com" 
+                               required
+                               value="https://www.google.com">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="btn-detect">
+                            Analyze URL
+                        </button>
+                        
+                        <button type="button" class="btn-example" onclick="loadExample()">
+                            Load Example
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="features-info">
+                <h3>How It Works</h3>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <h4>SVM Algorithm</h4>
+                        <p>Uses Support Vector Machine with RBF kernel for accurate classification of phishing vs legitimate websites based on extracted URL features.</p>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <h4>Feature Extraction</h4>
+                        <p>Analyzes URL structure, domain information, special characters, SSL certificates, and suspicious patterns to identify potential threats.</p>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <h4>Real-Time Analysis</h4>
+                        <p>Provides instant results with confidence scores, detailed feature analysis, and actionable recommendations for each URL analyzed.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Phishing Website Detection System | SVM Machine Learning Project</p>
+            <div class="footer-links">
+                <a href="#">Documentation</a>
+                <a href="#">Contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function loadExample() {
+            const examples = [
+                "https://www.paypal-login-secure.com",
+                "https://www.google.com",
+                "https://facebook-verify-account.com",
+                "https://github.com",
+                "http://192.168.1.1/login.php",
+                "https://www.amazon.com",
+                "https://www.apple-verify-id.com",
+                "https://www.microsoft.com"
+            ];
+            const randomExample = examples[Math.floor(Math.random() * examples.length)];
+            document.getElementById('url').value = randomExample;
+            
+            const input = document.getElementById('url');
+            input.style.borderColor = '#0052cc';
+            input.style.boxShadow = '0 0 0 3px rgba(0, 82, 204, 0.2)';
+            
+            setTimeout(() => {
+                input.style.borderColor = '#e1e8ff';
+                input.style.boxShadow = 'none';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
